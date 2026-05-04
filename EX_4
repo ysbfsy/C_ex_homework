@@ -1,0 +1,154 @@
+#include <stdio.h>
+
+#define MAX_T 8
+//校验函数：
+//数组校验：
+int arr_leg_check(float (*price)[MAX_T],int k,int t);
+//整体校验：
+int Legitimacy_check(int k,int t,float (*price)[MAX_T]);
+//价格统计所用的相关函数
+float findmaxf(float arr[],int n);
+float findminf(float arr[],int n);
+float calcaver(float arr[],int n);
+//价格统计
+void single_item_price_statistics(float (*price)[MAX_T],float *arr[3],int k,int t);
+
+#define  calc single_item_price_statistics
+
+//运行函数：
+int  run();
+
+
+int main()
+{
+    run();
+    return 0;
+}
+int arr_leg_check(float (*price)[MAX_T],int k,int t)
+{
+    for(int i = 0;i < k; i++ )
+    {
+        for(int j = 0;j < t;j++)
+        {
+            if (*(*(price+i)+j) < 0)
+            {
+               return 0;
+            }
+
+        }
+    }
+    return 1;
+}
+float findmaxf(float arr[],int n)
+{
+    float max = *(arr);
+    for (int i = 1;i< n;i++)
+    {
+        if (arr[i] > max)
+        {
+            max = arr[i];
+
+        }
+    }
+    return max;
+}
+float findminf(float arr[],int n)
+{
+    float min = *(arr);
+    for (int i = 1;i< n;i++)
+    {
+        if (arr[i] < min)
+        {
+            min = arr[i];
+
+        }
+    }
+    return min;
+}
+float calcaver(float arr[], int n)
+{
+    float sum = 0;
+    for (int i = 0;i< n;i++)
+    {
+        sum+=arr[i];
+    }
+    return  sum/n;
+}
+int Legitimacy_check(int k,int t,float (*price)[MAX_T])
+{
+    if ((k >=1 && k <= 30)  && (  t>=1 && t <=8 ) && arr_leg_check(price,k,t))
+    {
+        return 1;
+
+
+    }
+    else
+
+    {
+        return 0;
+    }
+
+
+}
+
+void single_item_price_statistics(float (*price)[MAX_T],float *arr[3],int k,int t)
+{
+    for (int i= 0;i < k;i++)
+    {
+        *(*(arr+0)+i)= findminf(*(price+i), t);
+        *(*(arr+1)+i)= findmaxf(*(price+i), t);
+        *(*(arr+2)+i)= calcaver(*(price+i), t);
+    }
+
+}
+
+
+int run()
+{
+     int k ,t;
+     scanf("%d %d",&k,&t);
+     float price_tables[10][MAX_T];
+     float (*price)[MAX_T] = price_tables;
+
+     if (!(k >=1 && k <= 30)  && (  t>=1 && t <=8 ))
+        {
+                printf("Invalid input");
+                return 0;
+
+         }
+     for(int i = 0;i < k; i++ )
+     {
+         for(int j = 0;j < t;j++)
+         {
+             scanf("%f",(*(price+i)+j));
+         }
+     }
+     //校验；
+
+
+    if (!Legitimacy_check(k,t,price))
+    {
+        printf("Invalid input");
+        return 0;
+    }
+    //三个价格；
+    float min_price[k],max_price[k],aver_price[k];
+    float *store[3] = {min_price,max_price,aver_price};
+    calc(price,store,k,t);
+    float all_average = calcaver(aver_price,k);
+    for (int i = 0;i < k;i++)
+    {
+        printf("商品%d：",i+1);
+        printf("最低价：%.2f",min_price[i]);
+        printf("最高价：%.2f",max_price[i]);
+        printf("均价：%.2f\n",aver_price[i]);
+
+
+    }
+    printf("---\n");
+    printf("全部商品总均价=%.2f",all_average);
+
+
+ return 0;
+}
+
